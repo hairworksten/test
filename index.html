@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日報管理システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            color: #ff6b35;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #e55a2b;
+        }
+
+        .home-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #ff6b35;
+            font-size: 24px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .settings-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #ff6b35;
+            border: 2px solid #ff6b35;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .store-settings-btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .store-settings-btn:hover {
+            background: #e55a2b;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .input-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-form h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            margin-bottom: 15px;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 12px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #666;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            border-color: #ff6b35;
+            color: #ff6b35;
+        }
+
+        .option-btn.selected {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .checkbox-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-section input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-section label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .add-btn-container {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .add-btn {
+            padding: 12px 40px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #e55a2b;
+        }
+
+        .data-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .data-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 12px;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-selector select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .date-selector select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .update-btn {
+            padding: 8px 25px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .update-btn:hover {
+            background: #e55a2b;
+        }
+
+        .tables-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .time-table-container {
+            flex: 1.5;
+            min-width: 500px;
+        }
+
+        .staff-table-container {
+            flex: 1;
+            min-width: 400px;
+            position: relative;
+        }
+
+        .download-daily-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .download-daily-btn:hover {
+            background: #e55a2b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table th {
+            background: #ff6b35;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #e55a2b;
+        }
+
+        table td {
+            padding: 10px 8px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .cell-with-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cell-number {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .cell-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .cell-controls button {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .cell-controls button:hover {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .total-row {
+            background: #fff5f0;
+        }
+
+        .total-cell {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .staff-name-cell {
+            background: #fff5f0;
+            font-weight: 600;
+        }
+
+        .menu-row {
+            background: #fafafa;
+        }
+
+        .grand-total-row {
+            background: #ff6b35;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .download-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 12px;
+            text-align: left;
+        }
+
+        .monthly-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .monthly-table {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .monthly-table table {
+            font-size: 12px;
+        }
+
+        .monthly-table th {
+            padding: 8px 4px;
+        }
+
+        .monthly-table td {
+            padding: 8px 4px;
+        }
+
+        .shift-on {
+            background: #b3d9ff;
+        }
+
+        .download-btn {
+            padding: 15px 50px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #e55a2b;
+        }
+
+        .settings-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .settings-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .settings-box h2 {
+            color: #ff6b35;
+            margin-bottom: 30px;
+        }
+
+        .not-implemented {
+            color: #999;
+            font-size: 18px;
+            padding: 40px;
+        }
+
+        .back-btn {
+            padding: 10px 30px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #555;
+        }
+
+        .dialog-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dialog-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .dialog-box h3 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .dialog-section {
+            margin-bottom: 20px;
+        }
+
+        .dialog-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .dialog-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dialog-btn.primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .dialog-btn.primary:hover {
+            background: #e55a2b;
+        }
+
+        .dialog-btn.secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .dialog-btn.secondary:hover {
+            background: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1>日報管理システム</h1>
+            <div class="input-group">
+                <label>ID</label>
+                <input type="text" id="loginId" placeholder="IDを入力">
+            </div>
+            <div class="input-group">
+                <label>パスワード</label>
+                <input type="password" id="loginPassword" placeholder="パスワードを入力">
+            </div>
+            <button class="login-btn" onclick="login()">ログイン</button>
+        </div>
+    </div>
+
+    <div class="home-container" id="homeScreen">
+        <div class="header">
+            <h1>日報管理システム</h1>
+            <div class="header-buttons">
+                <button class="settings-btn" onclick="showSettings()">設定</button>
+                <button class="settings-btn" onclick="logout()">ログアウト</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div style="display: flex; gap: 10px;">
+                <div class="tab active" onclick="switchTab('柚木店')">柚木店</div>
+                <div class="tab" onclick="switchTab('敷地店')">敷地店</div>
+                <div class="tab" onclick="switchTab('山崎店')">山崎店</div>
+            </div>
+            <button class="store-settings-btn" onclick="showStoreSettings()">店舗設定</button>
+        </div>
+
+        <div class="input-form">
+            <h2>来店情報入力</h2>
+            <div class="form-grid">
+                <div class="form-section">
+                    <label>入力スタッフ</label>
+                    <div class="button-group">
+                        <button class="option-btn" onclick="selectOption(this, 'staff', '山田')">山田</button>
+                        <button class="option-btn" onclick="selectOption(this, 'staff', '田中')">田中</button>
+                        <button class="option-btn" onclick="selectOption(this, 'staff', '佐藤')">佐藤</button>
+                        <button class="option-btn" onclick="selectOption(this, 'staff', '川口')">川口</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label>年代</label>
+                    <div class="button-group">
+                        <button class="option-btn" onclick="selectOption(this, 'age', 'Y')">Y</button>
+                        <button class="option-btn" onclick="selectOption(this, 'age', 'M')">M</button>
+                        <button class="option-btn" onclick="selectOption(this, 'age', 'O')">O</button>
+                        <button class="option-btn" onclick="selectOption(this, 'age', 'C')">C</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label>性別</label>
+                    <div class="button-group">
+                        <button class="option-btn" onclick="selectOption(this, 'gender', '男性')">男性</button>
+                        <button class="option-btn" onclick="selectOption(this, 'gender', '女性')">女性</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label>メニュー</label>
+                    <div class="button-group">
+                        <button class="option-btn" onclick="selectOption(this, 'menu', 'メンズカット')">メンズカット</button>
+                        <button class="option-btn" onclick="selectOption(this, 'menu', 'レディースカット')">レディースカット</button>
+                        <button class="option-btn" onclick="selectOption(this, 'menu', 'キッズカット')">キッズカット</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label>オプション</label>
+                    <div class="checkbox-section">
+                        <input type="checkbox" id="nominationCheck">
+                        <label for="nominationCheck">指名</label>
+                    </div>
+                </div>
+
+                <div class="add-btn-container">
+                    <button class="add-btn" onclick="addVisitor()">追加</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">チェックシート</h2>
+                <div class="date-selector" style="margin: 0;">
+                    <select id="yearSelect">
+                        <option value="2024">2024年</option>
+                        <option value="2025" selected>2025年</option>
+                        <option value="2026">2026年</option>
+                    </select>
+                    <select id="monthSelect">
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10" selected>10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                    <select id="daySelect">
+                        <option value="1">1日</option>
+                        <option value="2" selected>2日</option>
+                        <option value="3">3日</option>
+                        <option value="4">4日</option>
+                        <option value="5">5日</option>
+                        <option value="6">6日</option>
+                        <option value="7">7日</option>
+                        <option value="8">8日</option>
+                        <option value="9">9日</option>
+                        <option value="10">10日</option>
+                        <option value="11">11日</option>
+                        <option value="12">12日</option>
+                        <option value="13">13日</option>
+                        <option value="14">14日</option>
+                        <option value="15">15日</option>
+                        <option value="16">16日</option>
+                        <option value="17">17日</option>
+                        <option value="18">18日</option>
+                        <option value="19">19日</option>
+                        <option value="20">20日</option>
+                        <option value="21">21日</option>
+                        <option value="22">22日</option>
+                        <option value="23">23日</option>
+                        <option value="24">24日</option>
+                        <option value="25">25日</option>
+                        <option value="26">26日</option>
+                        <option value="27">27日</option>
+                        <option value="28">28日</option>
+                        <option value="29">29日</option>
+                        <option value="30">30日</option>
+                        <option value="31">31日</option>
+                    </select>
+                    <button class="update-btn" onclick="updateDailyReport()">更新</button>
+                </div>
+            </div>
+            <div class="tables-container">
+                <div class="time-table-container">
+                    <h3 style="margin-bottom: 15px; color: #555;">時間帯別来店数</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">時間</th>
+                                <th colspan="3">男性</th>
+                                <th colspan="3">女性</th>
+                                <th rowspan="2">CHILD</th>
+                                <th rowspan="2">TOTAL</th>
+                            </tr>
+                            <tr>
+                                <th>Y</th>
+                                <th>M</th>
+                                <th>O</th>
+                                <th>Y</th>
+                                <th>M</th>
+                                <th>O</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 600;">9-10時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button onclick="openTimeDialog('minus', '9-10時', '男性Y')">-</button><button onclick="openTimeDialog('plus', '9-10時', '男性Y')">+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">10-11時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">11-12時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">12-13時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">13-14時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">14-15時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">15-16時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">16-17時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">17-18時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">18-19時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">19-20時</td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td><div class="cell-with-controls"><div class="cell-number">0</div><div class="cell-controls"><button>-</button><button>+</button></div></div></td>
+                                <td class="total-cell">0</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td style="font-weight: 600;">合計</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell">0</td>
+                                <td class="total-cell" style="font-size: 18px;">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="staff-table-container">
+                    <h3 style="margin-bottom: 15px; color: #555;">スタッフ別売上</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">スタッフ</th>
+                                <th colspan="3">メニュー</th>
+                                <th rowspan="2">合計</th>
+                                <th rowspan="2">指名</th>
+                            </tr>
+                            <tr>
+                                <th>メンズ</th>
+                                <th>レディース</th>
+                                <th>キッズ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td rowspan="2" class="staff-name-cell">山田</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td rowspan="2" style="font-weight: 600; font-size: 16px; vertical-align: middle;">0</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td style="font-weight: 600;">¥0</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="2" class="staff-name-cell">田中</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td rowspan="2" style="font-weight: 600; font-size: 16px; vertical-align: middle;">0</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td style="font-weight: 600;">¥0</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="2" class="staff-name-cell">佐藤</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td rowspan="2" style="font-weight: 600; font-size: 16px; vertical-align: middle;">0</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td style="font-weight: 600;">¥0</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="2" class="staff-name-cell">川口</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td>0人</td>
+                                <td rowspan="2" style="font-weight: 600; font-size: 16px; vertical-align: middle;">0</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td>¥0</td>
+                                <td style="font-weight: 600;">¥0</td>
+                            </tr>
+                            <tr class="grand-total-row">
+                                <td>合計</td>
+                                <td colspan="3">0人</td>
+                                <td style="font-size: 20px; padding: 20px 15px;">¥0</td>
+                                <td></td>
+                            </tr>
+                        </tbody>d>
+                            </tr>
+                            <tr class="grand-total-row">
+                                <td>合計</td>
+                                <td colspan="3">0人</td>
+                                <td style="font-size: 20px; padding: 20px 15px; min-width: 200px;">¥0</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </div>
+        </div>
+
+        <div class="download-section">
+            <div class="monthly-header">
+                <h2>日報</h2>
+                <div class="date-selector">
+                    <select id="monthlyYearSelect">
+                        <option value="2024">2024年</option>
+                        <option value="2025" selected>2025年</option>
+                        <option value="2026">2026年</option>
+                    </select>
+                    <select id="monthlyMonthSelect">
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9" selected>9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                    <button class="update-btn" onclick="updateMonthlyReport()">更新</button>
+                </div>
+            </div>
+
+            <div class="monthly-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">日付</th>
+                            <th rowspan="2">曜日</th>
+                            <th colspan="8">スタッフ</th>
+                            <th rowspan="2">当日人数</th>
+                            <th rowspan="2">当日売上</th>
+                        </tr>
+                        <tr>
+                            <th>遠藤</th>
+                            <th>鈴木</th>
+                            <th>川福</th>
+                            <th>成田</th>
+                            <th>荻原</th>
+                            <th>齋藤</th>
+                            <th>永井</th>
+                            <th>縣</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1日</td><td>月</td><td class="shift-on"></td><td class="shift-on"></td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>2日</td><td>火</td><td></td><td></td><td class="shift-on"></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>3日</td><td>水</td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>4日</td><td>木</td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>5日</td><td>金</td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>6日</td><td>土</td><td class="shift-on"></td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>7日</td><td>日</td><td></td><td class="shift-on"></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>8日</td><td>月</td><td></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>9日</td><td>火</td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>10日</td><td>水</td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>11日</td><td>木</td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>12日</td><td>金</td><td class="shift-on"></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>13日</td><td>土</td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>14日</td><td>日</td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>15日</td><td>月</td><td class="shift-on"></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>16日</td><td>火</td><td></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>17日</td><td>水</td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>18日</td><td>木</td><td class="shift-on"></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>19日</td><td>金</td><td></td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>20日</td><td>土</td><td></td><td class="shift-on"></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>21日</td><td>日</td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>22日</td><td>月</td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>23日</td><td>火</td><td></td><td class="shift-on"></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>24日</td><td>水</td><td class="shift-on"></td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>25日</td><td>木</td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>26日</td><td>金</td><td></td><td class="shift-on"></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>27日</td><td>土</td><td class="shift-on"></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>28日</td><td>日</td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>29日</td><td>月</td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td></td><td class="shift-on"></td><td>0人</td><td>¥0</td></tr>
+                        <tr><td>30日</td><td>火</td><td class="shift-on"></td><td></td><td></td><td class="shift-on"></td><td class="shift-on"></td><td></td><td></td><td></td><td>0人</td><td>¥0</td></tr>
+                        <tr class="total-row">
+                            <td colspan="2" style="font-weight: 600;">総客数</td>
+                            <td colspan="4" style="font-size: 16px;">0人</td>
+                            <td colspan="2" style="font-weight: 600;">総売上</td>
+                            <td colspan="4" style="font-size: 16px;">¥0</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="color: #999; font-weight: 600;">前年同月総客数</td>
+                            <td colspan="4" style="color: #999;">0人</td>
+                            <td colspan="2" style="color: #999; font-weight: 600;">前年同月総売上</td>
+                            <td colspan="4" style="color: #999;">¥0</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="color: #ff6b35; font-weight: 600;">前年度比</td>
+                            <td colspan="4" style="color: #ff6b35; font-weight: 600;">-%</td>
+                            <td colspan="2" style="color: #ff6b35; font-weight: 600;">前年度比</td>
+                            <td colspan="4" style="color: #ff6b35; font-weight: 600;">-%</td>
+                        </tr>
+                        <tr style="background: #f0f0f0;">
+                            <td style="font-weight: 600;">週間</td>
+                            <td colspan="2" style="font-weight: 600;">第1週（1-7日）</td>
+                            <td colspan="2" style="font-weight: 600;">第2週（8-14日）</td>
+                            <td colspan="2" style="font-weight: 600;">第3週（15-21日）</td>
+                            <td colspan="2" style="font-weight: 600;">第4週（22-28日）</td>
+                            <td colspan="2" style="font-weight: 600;">第5週（29-30日）</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 600;">売上</td>
+                            <td colspan="2">¥0</td>
+                            <td colspan="2">¥0</td>
+                            <td colspan="2">¥0</td>
+                            <td colspan="2">¥0</td>
+                            <td colspan="2">¥0</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="download-btn" onclick="downloadMonthlyReport()">
+                <span id="monthlyDownloadText">2025年9月</span>の日報と月次レポートをダウンロード
+            </button>
+        </div>
+    </div>
+
+    <div class="settings-container" id="settingsScreen">
+        <div class="settings-box">
+            <h2>設定画面</h2>
+            <div class="not-implemented">※ 未実装です</div>
+            <button class="back-btn" onclick="backToHome()">ホームに戻る</button>
+        </div>
+    </div>
+
+    <div class="dialog-overlay" id="timeDialog">
+        <div class="dialog-box">
+            <h3 id="dialogTitle">来店情報を追加</h3>
+            <div class="dialog-section">
+                <label>スタッフ</label>
+                <div class="button-group">
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogStaff', '山田')">山田</button>
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogStaff', '田中')">田中</button>
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogStaff', '佐藤')">佐藤</button>
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogStaff', '川口')">川口</button>
+                </div>
+            </div>
+            <div class="dialog-section">
+                <label>メニュー</label>
+                <div class="button-group">
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogMenu', 'メンズカット')">メンズカット</button>
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogMenu', 'レディースカット')">レディースカット</button>
+                    <button class="option-btn" onclick="selectDialogOption(this, 'dialogMenu', 'キッズカット')">キッズカット</button>
+                </div>
+            </div>
+            <div class="dialog-section">
+                <label>オプション</label>
+                <div class="checkbox-section">
+                    <input type="checkbox" id="dialogNominationCheck">
+                    <label for="dialogNominationCheck">指名</label>
+                </div>
+            </div>
+            <div class="dialog-buttons">
+                <button class="dialog-btn secondary" onclick="closeTimeDialog()">キャンセル</button>
+                <button class="dialog-btn primary" onclick="submitTimeDialog()">追加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+        }
+
+        function switchTab(storeName) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent === storeName) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+
+        function selectOption(button, category, value) {
+            const buttons = button.parentElement.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+        }
+
+        function addVisitor() {
+            alert('来店情報を追加しました（未実装）');
+        }
+
+        function showSettings() {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('settingsScreen').style.display = 'block';
+        }
+
+        function showStoreSettings() {
+            alert('店舗設定画面（未実装）');
+        }
+
+        function logout() {
+            if (confirm('ログアウトしますか？')) {
+                document.getElementById('homeScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('loginId').value = '';
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+
+        function backToHome() {
+            document.getElementById('settingsScreen').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+        }
+
+        function updateDailyReport() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const day = document.getElementById('daySelect').value;
+            document.getElementById('dailyDownloadText').textContent = `${year}年${month}月${day}日`;
+        }
+
+        function updateMonthlyReport() {
+            const year = document.getElementById('monthlyYearSelect').value;
+            const month = document.getElementById('monthlyMonthSelect').value;
+            document.getElementById('monthlyDownloadText').textContent = `${year}年${month}月`;
+        }
+
+        function downloadDailyReport() {
+            const text = document.getElementById('dailyDownloadText').textContent;
+            alert(`${text}の日報をダウンロードします（未実装）`);
+        }
+
+        function downloadMonthlyReport() {
+            const text = document.getElementById('monthlyDownloadText').textContent;
+            alert(`${text}の日報と月次レポートをダウンロードします（未実装）`);
+        }
+
+        function openTimeDialog(action, time, category) {
+            document.getElementById('timeDialog').style.display = 'flex';
+            const title = action === 'plus' ? '来店情報を追加' : '来店情報を削除';
+            document.getElementById('dialogTitle').textContent = `${title} (${time} - ${category})`;
+        }
+
+        function closeTimeDialog() {
+            document.getElementById('timeDialog').style.display = 'none';
+            const buttons = document.querySelectorAll('#timeDialog .option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('dialogNominationCheck').checked = false;
+        }
+
+        function selectDialogOption(button, category, value) {
+            const buttons = button.parentElement.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+        }
+
+        function submitTimeDialog() {
+            closeTimeDialog();
+        }
+    </script>
+</body>
+</html>
